@@ -26,5 +26,5 @@
 	"optional_permissions": [],
 	"permissions": ["bookmarks", "topSites"],
 	"short_name": "newtab-bm",
-	"version": "0.0.0.3"
+	"version": "0.0.0.4"
 }
