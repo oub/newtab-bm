@@ -39,8 +39,11 @@
 		cursor:pointer;
 		
 		&:focus {
-			:global(.card:not(.shadow)) {
+			:global(.card.topfolder) {
 				outline: solid 2px dodgerblue;
+			}
+			:global(.card.subfolder) {
+				outline: solid 2px color-mix(in srgb, dodgerblue 50%, transparent);
 			}
 		}
 	}
