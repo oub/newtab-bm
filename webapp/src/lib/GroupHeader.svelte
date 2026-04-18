@@ -49,6 +49,7 @@
 
 		h1 {
 			color: var(--newtab-bm--foreground-color);
+			cursor: default;
 			font: caption;
 			font-weight: 500;
 			line-height: 1;
@@ -57,6 +58,12 @@
 			transition: all 0.1s ease-in-out;
 			white-space: nowrap;
 			z-index: 1;
+
+			&,
+			& * {
+				user-select: none;
+				pointer-events: none;
+			}
 		}
 
 		&.density-large {

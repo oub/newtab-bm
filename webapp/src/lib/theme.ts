@@ -1,25 +1,22 @@
 import Browser, { type Theme } from 'webextension-polyfill';
+
 import {
 	colorScheme,
+	type ColorScheme,
 	convertToComputedColor,
 	defaultDarkColor,
 	defaultLightColor,
 	getBorderColor,
 	getDarkestColor,
 	getLightestColor,
-	type ColorScheme,
 } from './colors';
 
-export const retrieveThemeColors = async (
-	updateInfo?: Theme.ThemeUpdateInfo
-) => {
+export const retrieveThemeColors = async (updateInfo?: Theme.ThemeUpdateInfo) => {
 	if (Browser.theme) {
 		// This only works in Firefox
 		const theme = await Browser.theme.getCurrent();
-		let backgroundColor: string =
-			(theme.colors?.popup as string) ?? defaultLightColor;
-		let foregroundColor: string =
-			(theme.colors?.popup_text as string) ?? defaultDarkColor;
+		let backgroundColor: string = (theme.colors?.popup as string) ?? defaultLightColor;
+		let foregroundColor: string = (theme.colors?.popup_text as string) ?? defaultDarkColor;
 
 		// Convert colors to computed values
 		foregroundColor = convertToComputedColor(foregroundColor);

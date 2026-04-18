@@ -38,11 +38,7 @@ export function getRGB(color: string): [number, number, number] {
 	// Handle rgb/rgba colors
 	const match = color.match(/\d+/g);
 	if (match) {
-		return [
-			parseInt(match[0], 10),
-			parseInt(match[1], 10),
-			parseInt(match[2], 10),
-		];
+		return [parseInt(match[0], 10), parseInt(match[1], 10), parseInt(match[2], 10)];
 	}
 
 	return [0, 0, 0];

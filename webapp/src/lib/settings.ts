@@ -13,7 +13,7 @@ const initialSettings = storedSettings
 			density: 'medium',
 			labels: 'always',
 			showSettings: false,
-	  };
+		};
 
 export let settings: Writable<{
 	density: DensitySettings;

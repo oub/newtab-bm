@@ -20,9 +20,11 @@
 
 <Hoverable>
 	<button class="dialog-opener" onclick={(event) => dialog?.open(event)}>
-		<Item label={bookmark.title}>
+		<Item label={bookmark.title} isFolder>
 			<div class="badge">
-				<span>{bookmark.children?.length}</span>
+				<span>
+					{bookmark.children?.filter((item) => item.type !== 'separator').length}
+				</span>
 			</div>
 		</Item>
 	</button>
@@ -34,16 +36,22 @@
 
 <style>
 	button.dialog-opener {
-		display: contents;
+		cursor:pointer;
+		
+		&:focus {
+			:global(.card:not(.shadow)) {
+				outline: solid 2px dodgerblue;
+			}
+		}
 	}
 	.badge {
 		align-items: center;
 		border: none;
 		bottom: 0;
-		color: var(--newtab-bm--foreground-color);
+		color: color-mix(in srgb, var(--newtab-bm--foreground-color) 60%, transparent);
 		display: flex;
 		font-size: 24px;
-		font-weight: 600;
+		font-weight: 400;
 		justify-content: center;
 		left: 0;
 		line-height: 0;

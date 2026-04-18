@@ -25,10 +25,7 @@
 
 <style>
 	a {
-		display: contents;
-
-		&:focus,
-		&:active {
+		&:focus {
 			:global(.tile) {
 				outline: solid 2px dodgerblue;
 			}

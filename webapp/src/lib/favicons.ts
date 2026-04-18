@@ -1,7 +1,4 @@
-const loadImage = (
-	url: string,
-	succeedWidth?: number
-): Promise<HTMLImageElement> => {
+const loadImage = (url: string, succeedWidth?: number): Promise<HTMLImageElement> => {
 	return new Promise((resolve, reject) => {
 		const img = new Image();
 		img.src = url;
@@ -18,9 +15,7 @@ const loadImage = (
 	});
 };
 
-export const tryToGetFavicon = async (
-	bookmarkUrl: string
-): Promise<string | null> => {
+export const tryToGetFavicon = async (bookmarkUrl: string): Promise<string | null> => {
 	const url = new URL(bookmarkUrl);
 
 	const hostFavicon = `https://www.google.com/s2/favicons?domain_url=${url.hostname}&sz=32`;

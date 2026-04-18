@@ -20,17 +20,13 @@ export const isFolder = (
 
 export const isBookmark = (
 	bookmark: FaviconedBookmark
-): bookmark is FaviconedBookmark & { type: 'bookmark' } =>
-	bookmark.type === 'bookmark';
+): bookmark is FaviconedBookmark & { type: 'bookmark' } => bookmark.type === 'bookmark';
 
 export const isSeparator = (
 	bookmark: FaviconedBookmark
-): bookmark is FaviconedBookmark & { type: 'separator' } =>
-	bookmark.type === 'separator';
+): bookmark is FaviconedBookmark & { type: 'separator' } => bookmark.type === 'separator';
 
-const tryToGetTreeNode = async (
-	id: string
-): Promise<Bookmarks.BookmarkTreeNode | null> => {
+const tryToGetTreeNode = async (id: string): Promise<Bookmarks.BookmarkTreeNode | null> => {
 	try {
 		const toolbarSubTree = await Browser.bookmarks.getSubTree(id);
 		if (!toolbarSubTree || !toolbarSubTree[0]) {
@@ -42,9 +38,7 @@ const tryToGetTreeNode = async (
 	}
 };
 
-const normalizeBookmarks = (
-	bookmarks: Bookmarks.BookmarkTreeNode[]
-): NormalizedBookmark[] => {
+const normalizeBookmarks = (bookmarks: Bookmarks.BookmarkTreeNode[]): NormalizedBookmark[] => {
 	bookmarks.forEach((bookmark) => {
 		if (bookmark.children) {
 			bookmark.type = 'folder';
@@ -93,9 +87,7 @@ const getTopSites = async (): Promise<TopSites.MostVisitedURL[]> =>
 		limit: 100,
 	});
 
-const faviconizeFromAPI = (
-	bookmarks: NormalizedBookmark[]
-): FaviconedBookmark[] =>
+const faviconizeFromAPI = (bookmarks: NormalizedBookmark[]): FaviconedBookmark[] =>
 	bookmarks.map((bookmark: NormalizedBookmark) => {
 		const faviconizedBookmark: FaviconedBookmark = {
 			...bookmark,
@@ -103,9 +95,7 @@ const faviconizeFromAPI = (
 		};
 		switch (bookmark.type) {
 			case 'folder':
-				faviconizedBookmark.children = faviconizeFromAPI(
-					bookmark.children ?? []
-				);
+				faviconizedBookmark.children = faviconizeFromAPI(bookmark.children ?? []);
 				break;
 			case 'bookmark':
 				if (isGoogMaps(bookmark.url)) {
@@ -142,15 +132,15 @@ const faviconizeWithTopSites = (
 				if (isGoogMaps(bookmark.url)) {
 					faviconizedBookmark.favicon = googMapsFavicon;
 				} else if (isGrenoble(bookmark.url)) {
+					console.log('Grenoble bookmark found, using custom favicon');
 					faviconizedBookmark.favicon = grenobleFavicon;
 				} else if (isIntermarche(bookmark.url)) {
+					console.log('Intermarché bookmark found, using custom favicon');
 					faviconizedBookmark.favicon = intermarcheFavicon;
 				} else {
 					const url = new URL(bookmark.url || '');
 
-					const urlFavicon = topSites.find(
-						(site) => site.url === bookmark.url
-					)?.favicon;
+					const urlFavicon = topSites.find((site) => site.url === bookmark.url)?.favicon;
 					if (urlFavicon) {
 						faviconizedBookmark.favicon = urlFavicon;
 					} else {
@@ -177,9 +167,7 @@ const faviconizeWithTopSites = (
 		return faviconizedBookmark;
 	});
 
-const faviconize = async (
-	bookmarks: NormalizedBookmark[]
-): Promise<FaviconedBookmark[]> =>
+const faviconize = async (bookmarks: NormalizedBookmark[]): Promise<FaviconedBookmark[]> =>
 	getBrowser() === 'chrome'
 		? faviconizeFromAPI(bookmarks)
 		: faviconizeWithTopSites(bookmarks, await getTopSites());
