@@ -5,7 +5,7 @@
 	"description": "A newtab page replacement that displays the toolbar bookmarks",
 	"license": "GPL-3.0-only",
 	"homepage": "https://github.com/oub/newtab-bm/tree/main#readme",
-	"version": "0.0.0.2",
+	"version": "0.0.0.3",
 	"type": "module",
 	"scripts": {
 		"dev": "vite webapp",
@@ -41,7 +41,9 @@
 		"copy-file-util": "^1.2.3",
 		"copy-folder-util": "^1.1.5",
 		"eslint-plugin-svelte": "^3.5.1",
+		"prettier": "^3.8.3",
 		"prettier-plugin-css-order": "^2.1.2",
+		"prettier-plugin-svelte": "^3.5.1",
 		"rimraf": "^6.0.1",
 		"svelte": "^5.28.2",
 		"svelte-check": "^4.1.7",
