@@ -1,5 +1,4 @@
 <script module>
-	import { onMount } from 'svelte';
 	import { type FaviconedBookmark } from './bookmarks';
 	import { colorScheme } from './colors';
 	import { tryToGetFavicon } from './favicons';
@@ -14,22 +13,26 @@
 <script lang="ts">
 	let { bookmark }: Props = $props();
 
-	let src: string = $state(bookmark.favicon ?? srcFallback);
+	let src = $state(srcFallback);
 
 	const themeClasses = $derived({
 		light: $colorScheme === 'light',
 		dark: $colorScheme === 'dark',
 	});
 
-	onMount(() => {
-		if (bookmark.url && bookmark.favicon === null) {
-			// No favicon, try to dynamically find an alternative
-			tryToGetFavicon(bookmark.url).then((favicon) => {
-				if (favicon) {
-					src = favicon;
-				}
-			});
-		}
+	$effect(() => {
+		const { favicon, url } = bookmark;
+		src = favicon ?? srcFallback;
+		if (!url || favicon !== null) return;
+
+		let active = true;
+		// No favicon, try to dynamically find an alternative
+		tryToGetFavicon(url).then((favicon) => {
+			if (active && favicon) src = favicon;
+		});
+		return () => {
+			active = false;
+		};
 	});
 </script>
 
