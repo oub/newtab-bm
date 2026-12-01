@@ -2,6 +2,7 @@
 	import { onDestroy, onMount, setContext, tick, type Snippet } from 'svelte';
 	import Browser, { type Bookmarks } from 'webextension-polyfill';
 	import { findNode, getMoveDestination } from './bookmark-move';
+	import { validateBookmarkForm } from './bookmark-form.js';
 	import { loadToolbarTree, type FaviconedBookmark } from './bookmarks';
 	import BookmarkEditDialog from './BookmarkEditDialog.svelte';
 	import DragPreview from './DragPreview.svelte';
@@ -195,20 +196,27 @@
 		event.preventDefault();
 		if (busy || !toolbar || (!addTarget && !editedBookmark)) return;
 		error = '';
-		if (addMode === 'group') {
-			if (!title.trim()) {
-				error = 'Enter a name for the group.';
-				return;
-			}
+		const validation = validateBookmarkForm(
+			addMode === 'group' ? 'group' : 'bookmark',
+			title,
+			url
+		);
+		if (!validation.valid) {
+			error = validation.error;
+			return;
+		}
+		if (validation.value.mode === 'group') {
 			busy = true;
 			try {
 				if (editedBookmark) {
-					await Browser.bookmarks.update(editedBookmark.id, { title: title.trim() });
+					await Browser.bookmarks.update(editedBookmark.id, {
+						title: validation.value.title,
+					});
 				} else {
 					const index = insertIndex();
 					await Browser.bookmarks.create({
 						parentId: addTarget!.parentId,
-						title: title.trim(),
+						title: validation.value.title,
 						...(index >= 0 ? { index } : {}),
 					});
 				}
@@ -221,25 +229,12 @@
 			}
 			return;
 		}
-		let parsed: URL;
-		try {
-			parsed = new URL(url.trim());
-			if (!['http:', 'https:'].includes(parsed.protocol))
-				throw new Error('Use an HTTP or HTTPS URL.');
-		} catch {
-			error = 'Enter a valid HTTP or HTTPS URL.';
-			return;
-		}
-		if (!title.trim()) {
-			error = 'Enter a title for the bookmark.';
-			return;
-		}
 		busy = true;
 		if (editedBookmark) {
 			try {
 				await Browser.bookmarks.update(editedBookmark.id, {
-					title: title.trim(),
-					url: parsed.href,
+					title: validation.value.title,
+					url: validation.value.url,
 				});
 				closeAdd();
 				await load();
@@ -255,8 +250,8 @@
 			const index = insertIndex();
 			await Browser.bookmarks.create({
 				parentId: addTarget.parentId,
-				title: title.trim(),
-				url: parsed.href,
+				title: validation.value.title,
+				url: validation.value.url,
 				...(index >= 0 ? { index } : {}),
 			});
 			closeAdd();
