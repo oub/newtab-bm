@@ -27,6 +27,7 @@
 	class={{
 		'no-label': labelsSettings === 'never',
 		'label-on-hover': labelsSettings === 'hover',
+		editing: draggable,
 	}}
 	title={labelsSettings === 'never' ? label : undefined}
 >
@@ -187,6 +188,26 @@
 				word-break: break-word;
 			}
 		}
+
+		&.editing {
+			dd {
+				min-height: calc(var(--space-small) + var(--button-size-icon));
+
+				> div {
+					min-height: 1lh;
+					max-height: 1lh;
+					white-space: nowrap;
+				}
+			}
+
+			&.no-label {
+				padding-block-end: calc(var(--space-small) + var(--button-size-icon));
+			}
+		}
+	}
+
+	:global(li:not(.drag-source):is(:hover, :has(:focus-visible))) dl.editing dd > div {
+		opacity: 0;
 	}
 
 	/* Firefox New Tab (Nova): the hovered or focused shortcut grows to the column width,

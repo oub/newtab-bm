@@ -110,23 +110,6 @@
 	button.dialog-opener.compact-group {
 		cursor: pointer;
 	}
-	/* Leave room under the card for the edit button, which replaces the label on hover */
-	button.dialog-opener.editing :global(dd) {
-		min-height: calc(var(--space-small) + var(--button-size-icon));
-	}
-	button.dialog-opener.editing :global(dd > div) {
-		min-height: 1lh;
-		max-height: 1lh;
-		white-space: nowrap;
-	}
-	button.dialog-opener.editing :global(dl.no-label) {
-		padding-block-end: calc(var(--space-small) + var(--button-size-icon));
-	}
-	:global(li:not(.drag-source):is(:hover, :has(:focus-visible)))
-		button.dialog-opener.editing
-		:global(dd > div) {
-		opacity: 0;
-	}
 	/* Like the insertion targets, the folder target is the size of a tile card */
 	button.dialog-opener:is(.drop-target, .targeted) :global(dt.tile)::after {
 		position: absolute;

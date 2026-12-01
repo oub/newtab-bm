@@ -53,21 +53,6 @@
 		width: calc(var(--top-site-icon-size) - 10px);
 		height: calc(var(--top-site-icon-size) - 10px);
 	}
-	a.editing :global(dd) {
-		min-height: calc(var(--space-small) + var(--button-size-icon));
-	}
-	a.editing :global(dd > div) {
-		min-height: 1lh;
-		max-height: 1lh;
-		white-space: nowrap;
-	}
-	a.editing :global(dl.no-label) {
-		padding-block-end: calc(var(--space-small) + var(--button-size-icon));
-	}
-
-	:global(li:not(.drag-source):is(:hover, :has(:focus-visible))) a.editing :global(dd > div) {
-		opacity: 0;
-	}
 	a {
 		&:focus {
 			:global(.tile) {
