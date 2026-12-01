@@ -437,13 +437,22 @@
 		display: none;
 	}
 	.drop {
+		display: flex;
+		position: relative;
+		justify-content: center;
+		align-items: center;
 		cursor: pointer;
 		margin: calc(var(--col-width) - var(--top-site-tile-size)) 2px 0;
 		border: 1px solid transparent;
 		border-radius: var(--drop-target-radius);
 		background: transparent;
+		padding: 0;
 		min-width: 16px;
 		height: var(--top-site-tile-size);
+		color: color-mix(in srgb, var(--newtab-bm--foreground-color) 30%, transparent);
+		font:
+			bold 16px system-ui,
+			sans-serif;
 	}
 	.drop.dragging:not(.adjacent),
 	.drop-edge:not(.adjacent) {
@@ -465,19 +474,6 @@
 	}
 	.drop:disabled {
 		opacity: 0.35;
-	}
-	.drop {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		padding: 0;
-		color: color-mix(in srgb, var(--newtab-bm--foreground-color) 30%, transparent);
-		font:
-			bold 16px system-ui,
-			sans-serif;
-	}
-	.drop {
-		position: relative;
 	}
 	/* Fills the tile height and the gap between the neighbouring cards, minus 2px on each side
 	   (the button sits 2px inside the neighbouring tile boxes). */
