@@ -5,6 +5,7 @@
 	interface Props {
 		label?: string;
 		isFolder?: boolean;
+		editing?: boolean;
 		draggable?: boolean;
 		clickable?: boolean;
 		children?: Snippet;
@@ -15,6 +16,7 @@
 	let {
 		label,
 		isFolder = false,
+		editing = false,
 		draggable = false,
 		clickable = false,
 		children,
@@ -27,11 +29,11 @@
 	class={{
 		'no-label': labelsSettings === 'never',
 		'label-on-hover': labelsSettings === 'hover',
-		editing: draggable,
+		editing,
 	}}
 	title={labelsSettings === 'never' ? label : undefined}
 >
-	<dt class={['tile']} class:editing={draggable} class:clickable aria-hidden="true">
+	<dt class={['tile']} class:editing class:clickable aria-hidden="true">
 		{#if isFolder}
 			<div class={['card', 'stack', 'shadow']}></div>
 			<div class={['card', 'stack', 'subfolder']}></div>

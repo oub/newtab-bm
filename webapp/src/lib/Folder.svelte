@@ -68,6 +68,7 @@
 		<Item
 			label={bookmark.title}
 			isFolder
+			editing={editor.editing}
 			draggable={editor.editing}
 			clickable={$settings.headers === 'never'}
 		>

@@ -30,7 +30,7 @@
 			if (editor.editing) event.preventDefault();
 		}}
 	>
-		<Item label={bookmark.title} draggable={editor.editing}>
+		<Item label={bookmark.title} editing={editor.editing} draggable={editor.editing}>
 			<span class="favicon"><Favicon {bookmark} /></span>
 		</Item>
 	</a>
