@@ -85,7 +85,7 @@
 	{/if}
 </Hoverable>
 
-<Dialog bind:this={dialog}>
+<Dialog bind:this={dialog} fitContent>
 	<Group
 		bookmarks={bookmark.children!}
 		title={bookmark.title}

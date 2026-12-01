@@ -313,6 +313,9 @@
 
 	.popup-header {
 		cursor: default;
+		contain: inline-size;
+		padding-inline-start: calc(var(--space-medium) + var(--space-small));
+		width: 100%;
 
 		&.move-popup {
 			cursor: grab;
@@ -328,6 +331,14 @@
 			justify-content: center;
 			align-items: center;
 			gap: 6px;
+
+			> span {
+				flex: 1;
+				min-width: 0;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
 		}
 	}
 

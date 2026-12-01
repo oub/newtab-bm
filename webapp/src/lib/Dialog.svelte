@@ -5,6 +5,7 @@
 
 	interface Props {
 		children?: Snippet;
+		fitContent?: boolean;
 	}
 </script>
 
@@ -13,7 +14,7 @@
 	import { editorContext, type BookmarkEditor } from './editor';
 	import { popupLayerContext } from './popup';
 
-	let { children }: Props = $props();
+	let { children, fitContent = false }: Props = $props();
 
 	setContext('inDialog', true);
 	setContext('closeDialog', () => close());
@@ -46,7 +47,7 @@
 	});
 </script>
 
-<dialog bind:this={dialog} class={themeClasses}>
+<dialog bind:this={dialog} class={themeClasses} class:fit-content={fitContent}>
 	<div class="dialog-content">
 		{@render children?.()}
 	</div>
@@ -56,6 +57,11 @@
 	dialog {
 		position: relative;
 		padding: 0;
+
+		&.fit-content {
+			width: fit-content;
+			min-width: min(calc(3 * var(--col-width)), calc(100vw - 2rem));
+		}
 
 		&[open],
 		&:popover-open {

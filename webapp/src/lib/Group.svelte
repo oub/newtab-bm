@@ -346,10 +346,7 @@
 
 			ol {
 				padding: 15px;
-			}
-
-			&.editing ol {
-				padding-inline: 0;
+				padding-inline: calc(2 * (15px + var(--top-site-tile-inset)));
 			}
 		}
 
