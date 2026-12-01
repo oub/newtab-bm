@@ -218,6 +218,43 @@
 		<GroupHeader {title} {group} />
 	{/if}
 
+	{#snippet dropSlot(beforeId: string | undefined, index: number, label: string)}
+		{@const adding = isAdding(beforeId)}
+		{@const isAdjacent = adjacent(index, beforeId)}
+		<li class="drop-slot" class:adding class:adjacent={isAdjacent}>
+			{#if adding}
+				<AddChoicePanel />
+			{:else}
+				<button
+					type="button"
+					class="drop"
+					data-before-id={beforeId}
+					class:extended={extendedSlots.has(beforeId)}
+					class:adjacent={isAdjacent}
+					class:current={!isAdjacent && isTarget(beforeId)}
+					class:dragging={!!editor.dragged}
+					aria-label={label}
+					class:add={!editor.selectedId && !editor.dragged}
+					disabled={editor.busy}
+					ondragenter={(event) => editor.hover(event, parentId, beforeId)}
+					ondragover={(event) => editor.hover(event, parentId, beforeId)}
+					ondragleave={() => editor.leaveTarget(parentId, beforeId)}
+					ondrop={(event) => editor.drop(event, parentId, beforeId)}
+					onclick={() =>
+						editor.selectedId
+							? editor.move(parentId, beforeId)
+							: editor.add(parentId, beforeId)}
+				>
+					{#if !editor.selectedId && !editor.dragged}
+						<div class="add-icon">
+							<AddIcon />
+						</div>
+					{/if}
+				</button>
+			{/if}
+		</li>
+	{/snippet}
+
 	<ol
 		bind:this={list}
 		style:--drag-source-edge-start={sourceEdgeGaps.start === undefined
@@ -230,42 +267,11 @@
 	>
 		{#each bookmarks as bookmark, index (bookmark.id)}
 			{#if editor.editing}
-				<li
-					class="drop-slot"
-					class:adding={isAdding(bookmark.id)}
-					class:adjacent={adjacent(index, bookmark.id)}
-				>
-					{#if isAdding(bookmark.id)}
-						<AddChoicePanel />
-					{:else}
-						<button
-							type="button"
-							class="drop"
-							data-before-id={bookmark.id}
-							class:extended={extendedSlots.has(bookmark.id)}
-							class:adjacent={adjacent(index, bookmark.id)}
-							class:current={!adjacent(index, bookmark.id) && isTarget(bookmark.id)}
-							class:dragging={!!editor.dragged}
-							aria-label={`${editor.selectedId ? 'Move' : 'Add bookmark'} before ${bookmark.title || 'separator'}`}
-							class:add={!editor.selectedId && !editor.dragged}
-							disabled={editor.busy}
-							ondragenter={(event) => editor.hover(event, parentId, bookmark.id)}
-							ondragover={(event) => editor.hover(event, parentId, bookmark.id)}
-							ondragleave={() => editor.leaveTarget(parentId, bookmark.id)}
-							ondrop={(event) => editor.drop(event, parentId, bookmark.id)}
-							onclick={() =>
-								editor.selectedId
-									? editor.move(parentId, bookmark.id)
-									: editor.add(parentId, bookmark.id)}
-						>
-							{#if !editor.selectedId && !editor.dragged}
-								<div class="add-icon">
-									<AddIcon />
-								</div>
-							{/if}
-						</button>
-					{/if}
-				</li>
+				{@render dropSlot(
+					bookmark.id,
+					index,
+					`${editor.selectedId ? 'Move' : 'Add bookmark'} before ${bookmark.title || 'separator'}`
+				)}
 			{/if}
 			{#if isFolder(bookmark)}
 				<Folder {bookmark} {parentId} />
@@ -280,39 +286,11 @@
 			{/if}
 		{/each}
 		{#if editor.editing}
-			<li
-				class="drop-slot"
-				class:adding={isAdding()}
-				class:adjacent={adjacent(bookmarks.length)}
-			>
-				{#if isAdding()}
-					<AddChoicePanel />
-				{:else}
-					<button
-						type="button"
-						class="drop"
-						class:extended={extendedSlots.has(undefined)}
-						class:adjacent={adjacent(bookmarks.length)}
-						class:current={!adjacent(bookmarks.length) && isTarget()}
-						class:dragging={!!editor.dragged}
-						aria-label={`${editor.selectedId ? 'Move' : 'Add bookmark'} to end of ${title || 'bookmarks toolbar'}`}
-						class:add={!editor.selectedId && !editor.dragged}
-						disabled={editor.busy}
-						ondragenter={(event) => editor.hover(event, parentId)}
-						ondragover={(event) => editor.hover(event, parentId)}
-						ondragleave={() => editor.leaveTarget(parentId)}
-						ondrop={(event) => editor.drop(event, parentId)}
-						onclick={() =>
-							editor.selectedId ? editor.move(parentId) : editor.add(parentId)}
-					>
-						{#if !editor.selectedId && !editor.dragged}
-							<div class="add-icon">
-								<AddIcon />
-							</div>
-						{/if}
-					</button>
-				{/if}
-			</li>
+			{@render dropSlot(
+				undefined,
+				bookmarks.length,
+				`${editor.selectedId ? 'Move' : 'Add bookmark'} to end of ${title || 'bookmarks toolbar'}`
+			)}
 		{/if}
 		{#each dropEdges as { beforeId, position, left, top, width } (`${position}:${beforeId ?? ''}`)}
 			{@const index =
