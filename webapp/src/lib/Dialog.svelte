@@ -1,7 +1,7 @@
 <script module>
 	import { setContext, type Snippet } from 'svelte';
-	import closeIcon from '../assets/cross-20.svg';
 	import { colorScheme } from './colors';
+	import { closePopup, showPopup } from './popup';
 
 	interface Props {
 		children?: Snippet;
@@ -9,13 +9,18 @@
 </script>
 
 <script lang="ts">
+	import { getContext, onDestroy } from 'svelte';
+	import { editorContext, type BookmarkEditor } from './editor';
+	import { popupLayerContext } from './popup';
+
 	let { children }: Props = $props();
 
 	setContext('inDialog', true);
+	setContext('closeDialog', () => close());
 
+	const editor = getContext<BookmarkEditor | undefined>(editorContext);
+	const getPopupLayer = getContext<(() => HTMLElement | null) | undefined>(popupLayerContext);
 	let dialog: HTMLDialogElement | null = $state(null);
-	let isOpened: boolean = $state(false);
-	let showDialog: boolean = $state(false);
 
 	const themeClasses = $derived({
 		light: $colorScheme === 'light',
@@ -23,31 +28,25 @@
 	});
 
 	export const open = (event: MouseEvent) => {
-		dialog?.showModal();
-		isOpened = true;
+		if (dialog) {
+			showPopup(dialog, {
+				modal: !editor?.editing,
+				host: getPopupLayer?.(),
+			});
+		}
 		event.stopPropagation();
 	};
 
 	export const close = () => {
-		dialog?.close();
-		isOpened = false;
+		if (dialog) closePopup(dialog);
 	};
 
-	$effect(() => {
-		if (showDialog && dialog) {
-			dialog.showModal();
-		} else if (dialog) {
-			dialog.close();
-		}
+	onDestroy(() => {
+		if (dialog) closePopup(dialog);
 	});
 </script>
 
 <dialog bind:this={dialog} class={themeClasses}>
-	<div class="close-action">
-		<button onclick={close}>
-			<img src={closeIcon} alt="Close" class={themeClasses} />
-		</button>
-	</div>
 	<div class="dialog-content">
 		{@render children?.()}
 	</div>
@@ -55,95 +54,46 @@
 
 <style>
 	dialog {
-		--backdrop--background-color--dark: #0005;
-		--backdrop--background-color--light: color-mix(
-			in srgb,
-			var(--newtab-bm--background-color) 50%,
-			#0002
-		);
-
-		background-color: var(--newtab-bm--background-color);
-		border: none;
-		border-radius: 18px;
-		box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-		color: var(--text-color);
-		max-width: 80vw;
-		min-width: q max(50vw, 300px);
-		padding: 0;
 		position: relative;
+		padding: 0;
 
-		&[open] {
+		&[open],
+		&:popover-open {
 			display: flex;
 			flex-direction: column;
-			gap: 1rem;
 			overflow: hidden;
-		}
-
-		&::backdrop {
-			backdrop-filter: blur(4px);
-		}
-
-		&.light {
-			&::backdrop {
-				background-color: var(--backdrop--background-color--light);
-			}
-		}
-		&.dark {
-			&::backdrop {
-				background-color: var(--backdrop--background-color--dark);
-			}
-		}
-		&:not(.light):not(.dark) {
-			@media (prefers-color-scheme: light) {
-				&::backdrop {
-					background-color: var(--backdrop--background-color--light);
-				}
-			}
-			@media (prefers-color-scheme: dark) {
-				&::backdrop {
-					background-color: var(--backdrop--background-color--dark);
-				}
-			}
 		}
 
 		&:focus-within {
 			outline: none;
 		}
 
-		.close-action {
-			position: absolute;
-			right: 8px;
-			top: 8px;
-			z-index: 2;
-
-			button {
-				display: contents;
-
-				img {
-					cursor: pointer;
-					opacity: 0.5;
-					padding: 8px;
-
-					&.dark {
-						filter: saturate(0) invert(1);
-					}
-					&:not(.light):not(.dark) {
-						@media (prefers-color-scheme: dark) {
-							filter: saturate(0) invert(1);
-						}
-					}
-				}
-
-				&:hover img {
-					opacity: 1;
-				}
-			}
-		}
-
 		.dialog-content {
 			display: flex;
 			flex-direction: column;
 			overflow: auto;
+		}
+	}
+
+	:global(dialog[open]::backdrop) {
+		backdrop-filter: blur(4px);
+	}
+
+	:global(dialog.light[open]::backdrop) {
+		background-color: color-mix(in srgb, var(--newtab-bm--background-color) 50%, #0002);
+	}
+
+	:global(dialog.dark[open]::backdrop) {
+		background-color: #0005;
+	}
+
+	:global(dialog:not(.light):not(.dark)[open]::backdrop) {
+		@media (prefers-color-scheme: light) {
+			background-color: color-mix(in srgb, var(--newtab-bm--background-color) 50%, #0002);
+		}
+
+		@media (prefers-color-scheme: dark) {
+			background-color: #0005;
 		}
 	}
 </style>

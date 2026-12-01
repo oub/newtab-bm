@@ -1,11 +1,16 @@
 <script module>
 	import 'the-new-css-reset/css/reset.css';
 	import Bookmarks from './lib/Bookmarks.svelte';
-	import Settings from './lib/Settings.svelte';
+	import BookmarkManager from './lib/BookmarkManager.svelte';
 	import Theme from './lib/Theme.svelte';
 </script>
 
+<script lang="ts">
+	let editing = $state(false);
+</script>
+
 <Theme>
-	<Bookmarks />
-	<Settings />
+	<BookmarkManager bind:editing>
+		<Bookmarks />
+	</BookmarkManager>
 </Theme>

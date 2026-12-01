@@ -12,8 +12,9 @@ export default [
 	...compat.config({
 		extends: ['plugin:@typescript-eslint/recommended'],
 	}),
+	...svelte.configs['flat/recommended'],
 	{
-		files: ['**/*.ts'],
+		files: ['webapp/src/**/*.ts'],
 		languageOptions: {
 			parser: tsParser,
 			parserOptions: {
@@ -25,7 +26,9 @@ export default [
 			'@typescript-eslint': typescript,
 		},
 		rules: {
-			'no-unused-vars': 'warn',
+			'no-undef': 'off',
+			'no-unused-vars': 'off',
+			'@typescript-eslint/no-unused-vars': 'warn',
 			'@typescript-eslint/no-explicit-any': 'warn',
 			'max-len': [
 				'error',
@@ -41,19 +44,17 @@ export default [
 		},
 	},
 	{
-		files: ['**/*.svelte'],
+		files: ['webapp/src/**/*.svelte'],
 		languageOptions: {
 			parser: svelteParser,
 			parserOptions: {
 				parser: tsParser,
 			},
 		},
-		plugins: {
-			svelte,
-			'@typescript-eslint': typescript,
-		},
 		rules: {
-			...svelte.configs.recommended,
+			'no-undef': 'off',
+			'no-unused-vars': 'off',
+			'@typescript-eslint/no-unused-vars': 'warn',
 			'max-len': [
 				'error',
 				{

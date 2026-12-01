@@ -1,40 +1,81 @@
 <script module>
 	import { getContext } from 'svelte';
-	import { settings, type DensitySettings } from './settings';
+	import { type FaviconedBookmark } from './bookmarks';
+	import { editorContext, type BookmarkEditor } from './editor';
+	import EditIcon from './icons/EditIcon.svelte';
+	import CloseIcon from './icons/CloseIcon.svelte';
+	import { settings, type HeaderSettings } from './settings';
 
 	interface Props {
 		title: string;
+		group?: FaviconedBookmark;
 	}
 </script>
 
 <script lang="ts">
-	let { title: titleProp }: Props = $props();
+	let { title: titleProp, group }: Props = $props();
 
 	const inDialog = getContext<boolean>('inDialog') ?? false;
+	const closeDialog = getContext<(() => void) | undefined>('closeDialog');
+	const headers: HeaderSettings = $derived($settings.headers);
+	const editor = getContext<BookmarkEditor>(editorContext);
 
 	// We force the title to be non-empty when in a dialog, so that the header is always shown
-	const title = $derived(
-		titleProp.trim() === '' && inDialog ? '&nbsp;' : titleProp.trim()
-	);
+	const title = $derived(titleProp.trim() === '' && inDialog ? '&nbsp;' : titleProp.trim());
 
-	// We use the density from the settings, but if we are in a dialog, we force it to be large
-	const density: DensitySettings = $derived(
-		inDialog ? 'large' : $settings.density
-	);
-
-	// In medium density without bookmark label displayed, we use a slightly smaller font size
-	const smaller = $derived(
-		$settings.density === 'medium' && $settings.labels !== 'always'
-	);
+	// Without bookmark label displayed, we use a slightly smaller font size
+	const smaller = $derived(headers === 'always' && $settings.labels !== 'always');
 </script>
 
-{#if title !== '' || density === 'medium'}
-	<hgroup class={`density-${density}`}>
-		<h1 class={{ empty: title === '' }}>
+{#if inDialog}
+	<header class="popup-header" class:move-popup={editor?.editing}>
+		<h1 class="popup-title">
+			<span>{@html title}</span>
+		</h1>
+		{#if closeDialog}
+			<button
+				type="button"
+				class="popup-close"
+				aria-label="Close"
+				title="Close"
+				onclick={closeDialog}
+			>
+				<CloseIcon />
+			</button>
+		{/if}
+	</header>
+{:else if title !== '' || headers === 'always'}
+	<hgroup class={{ 'show-header': headers === 'always' }}>
+		<h1 class={{ empty: title === '' && !group }}>
 			{#if title !== ''}
-				<span class={{ smaller }}>
-					{@html title}
-				</span>
+				{#if editor?.editing}
+					<span
+						class={{ smaller, handle: true }}
+						role="presentation"
+						draggable={!!group}
+						ondragstart={(event) => {
+							if (group) editor.startDrag(event, group);
+						}}
+						ondragend={editor.endDrag}><span class="grabber"></span>{@html title}</span
+					>
+				{:else if headers === 'always'}
+					<span class={{ smaller }}>{@html title}</span>
+				{/if}
+			{/if}
+			{#if editor?.editing && group}
+				<button
+					type="button"
+					class="edit-group"
+					aria-label={`Edit ${group.title || 'group'}`}
+					title="Edit group"
+					onclick={(event) => {
+						event.preventDefault();
+						event.stopPropagation();
+						editor.editBookmark(group);
+					}}
+				>
+					<EditIcon />
+				</button>
 			{/if}
 		</h1>
 	</hgroup>
@@ -42,133 +83,255 @@
 
 <style>
 	hgroup {
-		align-items: center;
 		display: flex;
 		justify-content: center;
+		align-items: center;
 		transition: margin 0.1s ease-in-out;
 
+		&:hover .edit-group {
+			opacity: 1;
+		}
+
 		h1 {
-			color: var(--newtab-bm--foreground-color);
+			--grabber-width: 8px;
+			--grabber-gap: 6px;
+			display: flex;
+			position: relative;
+			justify-content: center;
+			align-items: center;
+			gap: 4px;
+			z-index: 1;
+			transition: all 0.1s ease-in-out;
 			cursor: default;
+			margin: 0 0 4px;
+			color: var(--newtab-bm--foreground-color);
 			font: caption;
 			font-weight: 500;
 			line-height: 1;
-			margin: 0 0 4px;
-			position: relative;
-			transition: all 0.1s ease-in-out;
 			white-space: nowrap;
-			z-index: 1;
 
 			&,
 			& * {
-				user-select: none;
 				pointer-events: none;
-			}
-		}
-
-		&.density-large {
-			margin: 0 0 8px;
-
-			h1 {
-				font-family: system-ui;
-				font-size: 16px;
-				font-weight: 600;
-				font-weight: 400;
-				padding: 0 30px;
-			}
-		}
-
-		&.density-medium {
-			margin: 8px 0 4px;
-
-			&::before,
-			&::after {
-				content: '';
-				display: block;
-				height: 1px;
-				margin-top: -1px;
-				min-width: 96px;
-				width: 100%;
+				user-select: none;
 			}
 
-			&::before {
-				background: linear-gradient(
-					to right,
-					transparent,
-					var(--newtab-bm--border-color) 100%
-				);
-				border-radius: 50% 0 1px 50%;
-			}
+			.edit-group {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				opacity: 0;
+				z-index: 3;
+				transition: opacity 0.1s ease-in-out;
+				cursor: pointer;
+				box-sizing: border-box;
+				margin: 0 0 2px 6px;
+				border: 0;
+				border-radius: 50%;
+				background: var(--button-background-color-primary);
+				padding: 3px;
+				width: var(--button-size-icon);
+				height: var(--button-size-icon);
+				pointer-events: auto;
+				color: var(--button-text-color-primary);
+				color-scheme: var(--editor-color-scheme, light dark);
 
-			&::after {
-				background: linear-gradient(
-					to left,
-					transparent,
-					var(--newtab-bm--border-color) 100%
-				);
-				border-radius: 0 50% 50% 1px;
-			}
-
-			&:has(> h1.empty) {
-				&::after,
-				&::before {
-					border-radius: 0;
+				&:hover {
+					background: var(--button-background-color-primary-hover);
+					color: var(--button-text-color-primary-hover);
+				}
+				&:active {
+					background: var(--button-background-color-primary-active);
+					color: var(--button-text-color-primary-active);
+				}
+				&:focus-visible {
+					opacity: 1;
+					outline: 2px solid dodgerblue;
+					outline-offset: 2px;
 				}
 			}
 
-			h1 {
-				border-radius: 16px 16px 0 0;
-				font: caption;
-				font-family: system-ui, sans-serif;
-				font-size: 13px;
-				font-weight: 600;
-				padding: 4px 12px 0;
+			.handle {
+				cursor: grab;
+				pointer-events: auto;
+			}
 
-				&.empty {
-					height: 0;
+			.grabber {
+				--dot: var(--color-accent-primary);
+				display: inline-block;
+				vertical-align: -1px;
+				opacity: 0;
+				cursor: grab;
+				margin-right: var(--grabber-gap);
+				background: radial-gradient(circle, var(--dot) 1px, transparent 1.5px) 0 0 / 4px 4px;
+				width: var(--grabber-width);
+				height: 12px;
+			}
+
+			&:has(> .handle:hover, > .edit-group:hover) .grabber {
+				opacity: 1;
+			}
+
+			&:has(> .edit-group:hover) .grabber {
+				--dot: color-mix(in srgb, var(--newtab-bm--foreground-color) 35%, transparent);
+			}
+		}
+
+		&:not(.inDialog) {
+			&.show-header {
+				--group-header-border-color: color-mix(
+					in srgb,
+					var(--newtab-bm--foreground-color) 20%,
+					transparent
+				);
+				margin: 8px 0 4px;
+				color: var(--newtab-bm--foreground-color);
+
+				h1 .edit-group {
+					position: absolute;
+					top: calc(50% + 2px);
+					left: calc(100% - 18px);
+					transform: translateY(-50%);
 					margin: 0;
-					padding: 8px 0;
-					width: 0;
-					z-index: unset;
+					padding: 2px;
 				}
 
-				span {
-					&.smaller {
+				&::before,
+				&::after {
+					display: block;
+					margin-top: -1px;
+					width: 100%;
+					min-width: 96px;
+					height: 1px;
+					content: '';
+				}
+
+				&::before {
+					border-radius: 50% 0 1px 50%;
+					background: linear-gradient(
+						to right,
+						transparent,
+						var(--group-header-border-color) 100%
+					);
+				}
+
+				&::after {
+					border-radius: 0 50% 50% 1px;
+					background: linear-gradient(
+						to left,
+						transparent,
+						var(--group-header-border-color) 100%
+					);
+				}
+
+				&:has(> h1.empty) {
+					&::after,
+					&::before {
+						border-radius: 0;
+					}
+				}
+
+				h1 {
+					--header-cap-radius: 16px 16px 0 0;
+					--header-cap-height: calc(50% + 1px);
+					border-radius: var(--header-cap-radius);
+					padding: 4px 12px 0;
+					font: caption;
+					font-weight: 600;
+					font-size: 13px;
+					font-family: system-ui, sans-serif;
+
+					&.empty {
+						z-index: unset;
+						margin: 0;
+						padding: 8px 0;
+						width: 0;
+						height: 0;
+					}
+
+					.grabber::before {
+						display: none;
+					}
+
+					span.smaller {
 						color: color-mix(
 							in srgb,
 							var(--newtab-bm--foreground-color) 50%,
 							transparent
 						);
-						font-size: 12px;
 						font-weight: 500;
+						font-size: 12px;
 					}
 
-					&::before {
-						border: solid 1px var(--newtab-bm--border-color);
-						border-bottom: 0;
-						border-radius: 16px 16px 0 0;
-						content: '';
-						height: calc(50% + 1px);
-						left: -1px;
+					&:has(> span)::before,
+					> .handle[draggable='true']::before {
 						position: absolute;
-						right: -1px;
+						inset-inline: -1px;
 						top: 0;
+						border-radius: var(--header-cap-radius);
+						height: var(--header-cap-height);
+						content: '';
+					}
+
+					&:has(> span)::before {
 						z-index: -2;
+						border: solid 1px var(--group-header-border-color);
+						border-bottom: 0;
+					}
+
+					> .handle[draggable='true'] {
+						padding-inline-end: calc(var(--grabber-width) + var(--grabber-gap));
+
+						/* Extend the hit area through the cap and into the gap below without reflow. */
+						&::before,
+						&::after {
+							z-index: -3;
+						}
+
+						&::after {
+							position: absolute;
+							inset: var(--header-cap-height) -1px -4px;
+							content: '';
+						}
 					}
 				}
 			}
-		}
 
-		&.density-compact {
-			height: 0;
-			margin: 0;
-
-			h1 {
-				font-size: 0;
-				line-height: 0;
+			&:not(.show-header) {
 				margin: 0;
-				padding: 0;
+				height: 0;
+
+				h1 {
+					margin: 0;
+					padding: 0;
+					font-size: 0;
+					line-height: 0;
+				}
 			}
 		}
+	}
+
+	.popup-header {
+		cursor: default;
+
+		&.move-popup {
+			cursor: grab;
+			touch-action: none;
+
+			&:active {
+				cursor: grabbing;
+			}
+		}
+
+		h1 {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			gap: 6px;
+		}
+	}
+
+	:global(section.drag-source) .edit-group {
+		visibility: hidden;
 	}
 </style>

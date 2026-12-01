@@ -1,0 +1,28 @@
+Firefox Acorn Icons: close-16.svg
+
+The close icon is distributed under the Mozilla Public License, v. 2.0:
+https://mozilla.org/MPL/2.0/
+
+Original: https://github.com/FirefoxUX/acorn-icons/blob/main/icons/desktop/16/close-16.svg
+Extension source: https://github.com/oub/newtab-bm/blob/main/webapp/src/lib/icons/CloseIcon.svelte
+
+Firefox: 20px bookmark star icon
+
+The bookmark star icon is distributed under the Mozilla Public License, v. 2.0:
+https://mozilla.org/MPL/2.0/
+
+Extension source: https://github.com/oub/newtab-bm/blob/main/webapp/src/lib/icons/StarIcon.svelte
+
+Firefox: 16px folder icon
+
+The folder icon is distributed under the Mozilla Public License, v. 2.0:
+https://mozilla.org/MPL/2.0/
+
+Extension source: https://github.com/oub/newtab-bm/blob/main/webapp/src/lib/icons/FolderIcon.svelte
+
+Firefox: 20px content-width icon
+
+The content-width icon is distributed under the Mozilla Public License, v. 2.0:
+https://mozilla.org/MPL/2.0/
+
+Extension source: https://github.com/oub/newtab-bm/blob/main/webapp/src/lib/icons/ContentWidthIcon.svelte

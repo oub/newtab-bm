@@ -1,213 +1,211 @@
 <script module>
-  import { type Snippet } from 'svelte';
-  import { colorScheme } from './colors';
-  import { settings } from './settings';
+	import { type Snippet } from 'svelte';
+	import { settings } from './settings';
 
-  interface Props {
-    label?: string;
-    isFolder?: boolean;
-    children?: Snippet;
-  }
+	interface Props {
+		label?: string;
+		isFolder?: boolean;
+		draggable?: boolean;
+		clickable?: boolean;
+		children?: Snippet;
+	}
 </script>
 
 <script lang="ts">
-  let { label, isFolder = false, children }: Props = $props();
+	let {
+		label,
+		isFolder = false,
+		draggable = false,
+		clickable = false,
+		children,
+	}: Props = $props();
 
-  const labelsSettings = $derived($settings.labels);
-  const themeClasses = $derived({
-    light: $colorScheme === 'light',
-    dark: $colorScheme === 'dark',    
-  });
+	const labelsSettings = $derived($settings.labels);
 </script>
 
 <dl
-  class={[
-    {
-      'no-label': labelsSettings === 'never',
-      'label-on-hover': labelsSettings === 'hover',
-    },
-    themeClasses,
-  ]}
-  title={labelsSettings === 'never' ? label : undefined}
+	class={{
+		'no-label': labelsSettings === 'never',
+		'label-on-hover': labelsSettings === 'hover',
+	}}
+	title={labelsSettings === 'never' ? label : undefined}
 >
-  <dt class={['tile']} aria-hidden="true">
-	{#if isFolder}
-		<div class={["card", "stack", "shadow", themeClasses ]}>
-			<div class={["card", "stack", "subfolder", themeClasses ]}>
-				<div class={["card", "stack", "topfolder", themeClasses ]}>
-					{@render childrenSnippet()}
-				</div>
+	<dt class={['tile']} class:editing={draggable} class:clickable aria-hidden="true">
+		{#if isFolder}
+			<div class={['card', 'stack', 'shadow']}></div>
+			<div class={['card', 'stack', 'subfolder']}></div>
+			<div
+				class={['card', 'stack', 'topfolder']}
+				{draggable}
+				data-drag-handle={draggable ? '' : undefined}
+			>
+				{@render childrenSnippet()}
 			</div>
-		</div>
-	{:else}
-		<div class={["card", themeClasses ]}>
-    		{@render childrenSnippet()}
-  		</div>
-  	{/if}
-  </dt>
-  {#snippet childrenSnippet()}
-  	<div class="icon">{@render children?.()}</div>
-  {/snippet}
-  {#if labelsSettings !== 'never'}
-  <dd>
-	<div title={(label?.length ?? 0) > 30 ? label : undefined}>{label}</div>
-</dd>
-{/if}
+		{:else}
+			<div class={['card']} {draggable} data-drag-handle={draggable ? '' : undefined}>
+				{@render childrenSnippet()}
+			</div>
+		{/if}
+	</dt>
+	{#snippet childrenSnippet()}
+		<div class="icon">{@render children?.()}</div>
+	{/snippet}
+	{#if labelsSettings !== 'never'}
+		<dd>
+			<div title={(label?.length ?? 0) > 30 ? label : undefined}>{label}</div>
+		</dd>
+	{/if}
 </dl>
 
 <style>
 	dl {
-		align-items: center;
+		display: grid;
+		grid-template-rows: var(--col-width) auto;
 		box-sizing: border-box;
-		color: var(--newtab-bm--foreground-color);
-		display: block;
-		flex-direction: column;
-		height: 128px;
-		justify-content: center;
 		outline: none;
-		padding: 16px 16px 4px;
+		width: var(--col-width);
+		color: var(--newtab-bm--foreground-color);
 		text-decoration: none;
-		transition:
-		height 0.1s ease-in-out,
-		padding 0.1s ease-in-out;
-		width: 96px;
-		
+
 		&.no-label {
-			height: 96px;
-			padding: 16px;
+			grid-template-rows: var(--col-width);
 		}
-		
+
 		&.label-on-hover {
 			color: color-mix(in srgb, var(--newtab-bm--foreground-color) 0%, transparent);
-			
+
 			&:hover {
 				color: var(--newtab-bm--foreground-color);
 			}
 		}
-		
+
 		dt {
-			--tile--background-color--light: color-mix(
-				in srgb,
-				var(--newtab-bm--background-color) 0%,
-				#fff
-				);
-			--tile--background-color--dark: color-mix(
-				in srgb,
-				var(--newtab-bm--foreground-color) 10%,
-				var(--newtab-bm--background-color)
-				);
-			--tile--icon-size: 32px;
-				
-			align-items: stretch;
-			border-radius: calc(var(--tile--icon-size) / 2);
-			cursor: pointer;
 			display: flex;
-			font-size: var(--tile--icon-size);
-			font-weight: 200;
-			height: calc(var(--tile--icon-size) * 2);
-			justify-content: stretch;
-			margin: 0 auto;
 			position: relative;
-			text-transform: uppercase;
-			width: calc(var(--tile--icon-size) * 2);
-					
+			justify-content: stretch;
+			align-items: stretch;
+			align-self: end;
+			cursor: pointer;
+			box-sizing: border-box;
+			margin: 0 auto;
+			border-radius: var(--border-radius-medium);
+			width: var(--top-site-tile-size);
+			height: var(--top-site-tile-size);
+			color: var(--newtab-bm--foreground-color);
+
+			@media (prefers-reduced-motion: no-preference) {
+				transition:
+					width 100ms ease-out,
+					height 100ms ease-out;
+			}
+
+			&.editing {
+				cursor: default;
+			}
+
 			.card {
-				align-items: center;
-				border-radius: calc(var(--tile--icon-size) / 2);
-				box-shadow: 0 2px 6px #00000026;
 				display: flex;
 				flex-grow: 1;
 				justify-content: center;
-				
+				align-items: center;
+				box-sizing: border-box;
+				box-shadow: var(--card-box-shadow);
+				border: var(--card-border);
+				border-radius: var(--border-radius-medium);
+				background: var(--newtab-background-card);
+				color-scheme: var(--editor-color-scheme, light dark);
+
+				&[draggable='true'] {
+					cursor: grab;
+				}
+
 				&.stack {
-					--translation: 10px;
-					border-radius: calc(var(--tile--icon-size) / 2.5);
-				}
-
-				&.shadow {
-					bottom: var(--translation);
-					left: 0;
+					--stack-offset: 10px;
 					position: absolute;
-					right: var(--translation);
-					top: 0;
+					inset: 0 var(--stack-offset) var(--stack-offset) 0;
+					border-radius: var(--border-radius-small);
+				}
 
-					&.light {
-						box-shadow: 0 2px 6px #00000013;
-					}
-					&.dark {
-						box-shadow: none;
-					}
+				&.subfolder {
+					inset: var(--stack-offset) 0 0 var(--stack-offset);
+				}
 
-					.subfolder {
-						bottom: calc(var(--translation) * -1);
-						left: var(--translation);
-						position: absolute;
-						right: calc(var(--translation) * -1);
-						top: var(--translation);
-									
-						.topfolder {
-							bottom: var(--translation);
-							left: calc(var(--translation) * -1);
-							position: absolute;
-							right: var(--translation);
-							top: calc(var(--translation) * -1);
-							
-							&.light {
-								box-shadow: 0 2px 6px #00000013;
-							}
-						}
-					}
-				}
-				
-				&.light {
-					background-color: var(--tile--background-color--light);
-				}
-				&.dark {
-					background-color: var(--tile--background-color--dark);
-				}
-				&:not(.light):not(.dark) {
-					@media (prefers-color-scheme: light) {
-						background-color: var(--tile--background-color--light);
-					}
-					@media (prefers-color-scheme: dark) {
-						background-color: var(--tile--background-color--dark);
-					}
+				/* Both shadows reach the page, but only the front one falls over the middle card. */
+				&:is(.shadow, .topfolder) {
+					--tile-shadow-strength: 50%;
+					box-shadow:
+						var(--box-shadow-level-2-geometry-layer-1)
+							color-mix(
+								in srgb,
+								var(--box-shadow-color-lighter-layer-1) var(--tile-shadow-strength),
+								transparent
+							),
+						var(--box-shadow-level-2-geometry-layer-2)
+							color-mix(
+								in srgb,
+								var(--box-shadow-color-lighter-layer-2) var(--tile-shadow-strength),
+								transparent
+							);
 				}
 			}
-			
+
+			&.clickable {
+				cursor: pointer;
+			}
+			&.clickable .card:not([draggable='true']) {
+				cursor: pointer;
+			}
+
 			.icon {
-				border-radius: calc(var(--tile--icon-size) / 8);
-				height: var(--tile--icon-size);
-				width: var(--tile--icon-size);
+				border-radius: var(--border-radius-small);
+				width: var(--top-site-icon-size);
+				height: var(--top-site-icon-size);
 			}
 		}
 
 		dd {
-			font: caption;
-			padding-top: 8px;
 			position: relative;
+			padding-block-start: var(--space-small);
+			font: caption;
+			/* `caption` is 9pt Segoe UI on Windows; other browsers may resolve it differently */
+			font-size: 9pt;
+			font-family: var(--editor-font);
 			text-align: center;
-			
+
 			div {
-				box-sizing: border-box;
 				display: block;
-				font: caption;
-				font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
-				font-size: 12px;
 				-webkit-line-clamp: 2;
 				line-clamp: 2;
-				line-height: 1.3;
-				margin: 0 calc(calc(100px - 64px) / -2);
-				max-height: calc(24px * 1.3);
+				box-sizing: border-box;
+				padding: 0;
+				width: var(--col-width);
 				min-height: 2lh;
+				max-height: 2lh;
 				overflow: hidden;
-				padding: 0 4px;
-				text-align: center;
 				text-overflow: ellipsis;
 				white-space: wrap;
-				width: 100px;
 				word-break: break-word;
 			}
+		}
+	}
+
+	/* Firefox New Tab (Nova): the hovered or focused shortcut grows to the column width,
+	   except in edit mode */
+	:global(li:not(.drag-source):is(:hover, :has(:focus-visible))) dt {
+		@media (prefers-reduced-motion: no-preference) {
+			&:not(.editing) {
+				width: var(--col-width);
+				height: var(--col-width);
+			}
+		}
+
+		.card {
+			box-shadow: 0 2px 8px 0
+				color-mix(
+					in srgb,
+					var(--newtab-section-card-box-shadow-color) var(--tile-shadow-strength, 100%),
+					transparent
+				);
 		}
 	}
 </style>

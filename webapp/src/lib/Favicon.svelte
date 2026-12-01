@@ -8,7 +8,7 @@
 		bookmark: FaviconedBookmark;
 	}
 
-	const srcFallback = 'favicons/globe-24.svg';
+	const srcFallback = 'favicons/globe.svg';
 </script>
 
 <script lang="ts">
@@ -46,15 +46,15 @@
 
 <style>
 	.favicon {
-		align-items: center;
-		background-size: contain;
-		border-radius: 3px;
 		display: flex;
-		height: 32px;
 		justify-content: center;
+		align-items: center;
 		opacity: 1;
+		border-radius: inherit;
+		background-size: contain;
+		width: 100%;
+		height: 100%;
 		text-align: center;
-		width: 32px;
 
 		&.fallback {
 			opacity: 0.05;

@@ -50,10 +50,9 @@ const normalizeBookmarks = (bookmarks: Bookmarks.BookmarkTreeNode[]): Normalized
 	return bookmarks as NormalizedBookmark[];
 };
 
-const getBookmarks = async (): Promise<NormalizedBookmark[]> => {
+export const loadToolbarTree = async (): Promise<Bookmarks.BookmarkTreeNode> => {
 	if (typeof Browser.bookmarks === 'undefined') {
-		console.log('Bookmarks API is not available.');
-		return Promise.resolve([]);
+		throw new Error('Bookmarks API is not available.');
 	}
 
 	const firefoxToolbarBookmarkTreeNodeID = 'toolbar_____';
@@ -63,9 +62,16 @@ const getBookmarks = async (): Promise<NormalizedBookmark[]> => {
 		(await tryToGetTreeNode(chromeToolbarBookmarkTreeNodeID)) ??
 		(await tryToGetTreeNode(firefoxToolbarBookmarkTreeNodeID));
 
-	const toolbarBookmarks = toolbarBookmarkTreeNode?.children ?? [];
+	if (!toolbarBookmarkTreeNode) {
+		throw new Error('The bookmarks toolbar could not be found.');
+	}
 
-	return normalizeBookmarks(toolbarBookmarks);
+	return toolbarBookmarkTreeNode;
+};
+
+const getBookmarks = async (): Promise<NormalizedBookmark[]> => {
+	const toolbar = await loadToolbarTree();
+	return normalizeBookmarks(toolbar.children ?? []);
 };
 
 const googMapsFavicon = 'favicons/maps.google/favicon.svg';
